@@ -17,13 +17,13 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function __construct(protected Product $Product)
+    public function __construct(protected Product $product)
     {
     }
     public function index(Request $request)
     {
-        $Products = $this->Product->paginate($request->get('per_page'));
-        return response()->json(['Products' => $Products], Response::HTTP_OK);
+        $products = $this->product->paginate($request->get('per_page'));
+        return response()->json(['Products' => $products], Response::HTTP_OK);
     }
 
     /**
@@ -41,11 +41,11 @@ class ProductController extends Controller
     public function store(ProductRequest $request)
     {
         try {
-            $Product = $this->Product->create($request->validated());
-            $Product->addMedia($request->image)->toMediaCollection('image');
+            $product = $this->product->create($request->validated());
+            $product->addMedia($request->image)->toMediaCollection('image');
             return response()->json([
                 'status' => true,
-                'data' => ['Product' => ProductResource::make($Product->load('media'))],
+                'data' => ['Product' => ProductResource::make($product->load('media'))],
                 'message' => 'Product added successfully',
             ], Response::HTTP_CREATED);
         } catch (\Throwable $th) {
@@ -57,15 +57,15 @@ class ProductController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Product $Product)
+    public function show(Product $product)
     {
-        return response()->json(['Product' => ProductResource::make($Product)]);
+        return response()->json(['Product' => ProductResource::make($product)]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Product $Product)
+    public function edit(Product $product)
     {
         //
     }
@@ -73,17 +73,17 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $Product)
+    public function update(ProductRequest $request, Product $product)
     {
         try {
-            $Product->update($request->validated());
-            $Product->clearMediaCollection('image');
-            $Product->addMedia($request->image)->toMediaCollection('image');
+            $product->update($request->validated());
+            $product->clearMediaCollection('image');
+            $product->addMedia($request->image)->toMediaCollection('image');
 
             return response()->json([
                 'status' => true,
-                'data' => ['Product' => $Product],
-                'message' => 'Product added successfully',
+                'data' => ['Product' => $product],
+                'message' => 'Product updated successfully',
             ], Response::HTTP_OK);
         } catch (\Throwable $th) {
             Log::error("error in update Product: {$th->getMessage()}");
@@ -94,9 +94,9 @@ class ProductController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Product $Product)
+    public function destroy(Product $product)
     {
-        $Product->delete();
+        $product->delete();
         return response()->json(status: Response::HTTP_NO_CONTENT);
     }
 }
