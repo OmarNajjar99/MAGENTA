@@ -4,8 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class category extends Model
+class Category extends Model
 {
     use HasFactory;
+    protected $fillable = [
+        'name',
+    ];
+    public function product()
+    {
+        return $this->hasMany(Product::class);
+    }
 }
