@@ -14,25 +14,19 @@ use App\Http\Requests\ProductRequest as RequestsProductRequest;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function __construct(protected Product $product)
     {
-    }
-    public function index(Request $request)
-    {
-        $products = $this->product->paginate($request->get('per_page'));
-        return response()->json(['Products' => $products], Response::HTTP_OK);
+        $this->middleware('is_admin')->except(['index']);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Display a listing of the resource.
      */
-    public function create()
+    public function index(Request $request)
     {
-        $categories = category::all();
-        return response()->json(['categories' => $categories], Response::HTTP_NO_CONTENT);
+        $products = $this->product::with(['media'])->paginate($request->get('per_page', 10));
+        return $this->successResponse(['products' => $products], "success");
     }
 
     /**
@@ -43,14 +37,10 @@ class ProductController extends Controller
         try {
             $product = $this->product->create($request->validated());
             $product->addMedia($request->image)->toMediaCollection('image');
-            return response()->json([
-                'status' => true,
-                'data' => ['Product' => ProductResource::make($product->load('media'))],
-                'message' => 'Product added successfully',
-            ], Response::HTTP_CREATED);
+            return $this->createdResponse(['product' => $product], "Product created successfully");
         } catch (\Throwable $th) {
             Log::error("error in store Product:{$th->getMessage()}");
-            return response()->json(status: Response::HTTP_BAD_REQUEST);
+            return $this->failedResponse();
         }
     }
 
@@ -59,15 +49,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        return response()->json(['Product' => ProductResource::make($product)]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Product $product)
-    {
-        //
+        return $this->successResponse(['product' => ProductResource::make($product)], "success");
     }
 
     /**
@@ -79,15 +61,10 @@ class ProductController extends Controller
             $product->update($request->validated());
             $product->clearMediaCollection('image');
             $product->addMedia($request->image)->toMediaCollection('image');
-
-            return response()->json([
-                'status' => true,
-                'data' => ['Product' => $product],
-                'message' => 'Product updated successfully',
-            ], Response::HTTP_OK);
+            return $this->createdResponse(['product' => $product], "Product updated successfully");
         } catch (\Throwable $th) {
             Log::error("error in update Product: {$th->getMessage()}");
-            return response()->json(status: Response::HTTP_BAD_REQUEST);
+            return $this->failedResponse();
         }
     }
 
@@ -97,6 +74,6 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete();
-        return response()->json(status: Response::HTTP_NO_CONTENT);
+        return $this->deletedResponse("Product deleted successfully");
     }
 }

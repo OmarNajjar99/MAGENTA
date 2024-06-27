@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->string('phone');
             $table->string('password');
-            $table->integer('type');
+            $table->enum('type', ['admin', 'customer']);
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();

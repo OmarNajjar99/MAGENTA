@@ -4,121 +4,124 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
+use App\Http\Requests\UserRequest;
+use Symfony\Component\HttpFoundation\Response;
+use App\Http\Resources\UserResource;
+use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class UserController extends Controller
 {
-    public function register(Request $request)
+    public function __construct(protected User $user)
     {
-        try
-        {
-            $validateUser = Validator::make($request->all(),
-            [
-                'email' => 'required|string|email|unique:users',
-                'name' => 'required|string',
-                'phone' => 'required|unique:users,phone',
-                'password' => 'min:6|required_with:password_confirmation|same:password_confirmation',
-                'password_confirmation' => 'min:6',
-                'type' => 'required',
-            ]);
+    }
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        //
+    }
 
-            if($validateUser->fails())
-            {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Validation error',
-                    'errors' => $validateUser->errors()
-                ],401);
-            }
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(User $user)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, User $user)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(User $user)
+    {
+        //
+    }
+
+    public function register(UserRequest $request)
+    {
+        try {
             $user = User::create([
-                'email' => $request->email,
-                'name' => $request->name,
-                'phone' => $request->phone,
-                'password' => bcrypt($request->password),
-                'type' => $request->type,
+                'email' => $request->validated('email'),
+                'name' => $request->validated('name'),
+                'phone' => $request->validated('phone'),
+                'password' => Hash::make($request->validated('password')),
+                'type' => 'customer',
             ]);
-
-
             return response()->json([
                 'status' => true,
                 'message' => 'User created successfully',
                 'token' => $user->createToken('auth_token')->plainTextToken,
                 'token_type' => 'Bearer',
-            ],200);
-        }
-        catch(\Throwable $th)
-        {
-            return response()->json([
-                'status' => false,
-                'message' => $th->getMessage()
-            ],500);
+            ], Response::HTTP_CREATED);
+        } catch (\Throwable $th) {
+            Log::error("error in register:{$th->getMessage()}");
+            return $this->failedResponse();
         }
     }
 
     public function login(Request $request)
     {
-        try
-        {
-            $validateUser = Validator::make($request->all(),
-            [
-                'email' => 'required|string|email',
-                'password' => 'required|string',
-            ]);
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
 
-            if($validateUser->fails())
-            {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Validation error',
-                    'errors' => $validateUser->errors()
-                ],401);
-            }
-
-            if (!Auth::attempt($request->only('email', 'password')))
-            {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Email & Password does not match withour record',
-                ],401);
-            }
-
-            $user = User::where('email', $request->email)->firstOrFail();
-
-            return response()->json([
-                'status' => true,
-                'message' => 'User Logged In successfully',
-                'token' => $user->createToken('auth_token')->plainTextToken,
-                'token_type' => 'Bearer',
-            ],200);
-        }
-
-        catch(\Throwable $th){
+        if ($validator->fails()) {
             return response()->json([
                 'status' => false,
-                'message' => $th->getMessage()
-            ],500);
+                'message' => 'Validation error',
+                'errors' => $validator->errors()
+            ], Response::HTTP_BAD_REQUEST);
         }
+
+        if (!Auth::attempt($request->only('email', 'password'))) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid credentials'
+            ], Response::HTTP_UNAUTHORIZED);
+        }
+        $user = User::where('email', $request->email)->firstOrFail();
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'status' => true,
+            'message' => 'User logged in successfully',
+            'token' => $token,
+            'token_type' => 'Bearer',
+        ], Response::HTTP_OK);
     }
 
     public function logout(Request $request)
     {
-        if ($request->user()) {
-            $request->user()->currentAccessToken()->delete();
+        $request->user()->currentAccessToken()->delete();
 
-            return response()->json([
-                'status' => true,
-                'message' => 'Logged out successfully'
-            ]);
-        } else {
-            return response()->json([
-                'status' => false,
-                'message' => 'You are not logged in.'
-            ]);
-        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Logged out successfully'
+        ]);
     }
-
 }

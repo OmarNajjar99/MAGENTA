@@ -3,50 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryResource;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 use App\Http\Requests\CategoryRequest as RequestsCategoryRequest;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function __construct(protected Category $category)
     {
+        $this->middleware('is_admin')->except(['index']);
     }
 
     /**
- * @SWG\Get(
- *     path="127.0.0.1/MAGENTA/categories",
- *     summary="Get a list of Categories",
- *     tags={"Categories"},
- *     @SWG\Response(response=200, description="Successful operation"),
- *     @SWG\Response(response=400, description="Invalid request")
- * )
- */
+     * Display a listing of the resource.
+     */
     public function index(Request $request)
     {
-        $categories = $this->category->paginate($request->get('per_page'));
-        return response()->json(['categories' => $categories], Response::HTTP_OK);
+        $categories = $this->category->paginate($request->get('per_page', 10));
+        return $this->successResponse(['categories' => $categories], "success");
     }
 
     public function store(CategoryRequest $request)
     {
         try {
             $category = $this->category->create($request->validated());
-            return response()->json([
-                'status' => true,
-                'data' => ['category' => CategoryResource::make($category)],
-                'message' => 'Category added successfully',
-            ], Response::HTTP_CREATED);
+            return $this->createdResponse(['category' => $category], "Category created successfully");
         } catch (\Throwable $th) {
             Log::error("error in store category:{$th->getMessage()}");
-            return response()->json(status: Response::HTTP_BAD_REQUEST);
+            return $this->failedResponse();
         }
     }
 
@@ -55,15 +43,7 @@ class CategoryController extends Controller
      */
     public function show(category $category)
     {
-        return response()->json(['category' => CategoryResource::make($category)]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Request $request, category $category)
-    {
-        //
+        return $this->successResponse(['category' => CategoryResource::make($category)], "success");
     }
 
     /**
@@ -73,15 +53,10 @@ class CategoryController extends Controller
     {
         try {
             $category->update($request->validated());
-
-            return response()->json([
-                'status' => true,
-                'data' => ['category' => $category],
-                'message' => 'Category added successfully',
-            ], Response::HTTP_OK);
+            return $this->createdResponse(['category' => $category], "Category updated successfully");
         } catch (\Throwable $th) {
             Log::error("error in update category: {$th->getMessage()}");
-            return response()->json(status: Response::HTTP_BAD_REQUEST);
+            return $this->failedResponse();
         }
     }
 
@@ -91,6 +66,6 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
-        return response()->json(status: Response::HTTP_NO_CONTENT);
+        return $this->deletedResponse("Category deleted successfully");
     }
 }
