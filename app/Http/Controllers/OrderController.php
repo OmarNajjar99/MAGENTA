@@ -18,10 +18,11 @@ use Illuminate\Auth\Access\AuthorizationException;
 
 class OrderController extends Controller
 {
-    public function __construct(protected Order $order, protected Cart $cart,protected Product $product)
+    public function __construct(protected Order $order, protected Cart $cart, protected Product $product)
     {
+        $this->middleware('is_admin')->except(['store', 'show']);
     }
-    
+
     /**
      * Display a listing of the resource.
      */
@@ -40,7 +41,7 @@ class OrderController extends Controller
         throw_if($carts->count() < 1, new AuthorizationException('You do not have any products in your cart.'));
         try {
             $order = $this->order->create([
-                'user_id'=>$request->user()->id,
+                'user_id' => $request->user()->id,
             ]);
             $orderDetails = [];
             foreach ($carts as $cart) {

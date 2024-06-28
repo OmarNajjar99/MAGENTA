@@ -24,7 +24,7 @@ class UserRequest extends FormRequest
         return [
             'email' => 'required|string|email|unique:users,email',
             'name' => 'required|string|unique:users,name',
-            'phone' => 'required|unique:users,phone',
+            'phone' => 'required|unique:users,phone|min:10|max:10',
             'password' => 'required|min:6|confirmed',
         ];
     }

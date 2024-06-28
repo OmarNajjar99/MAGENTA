@@ -19,19 +19,13 @@ class UserController extends Controller
 {
     public function __construct(protected User $user)
     {
+        $this->middleware('is_admin')->except(['register', 'login', 'logout', 'show', 'update']);
     }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
     {
         //
     }
