@@ -10,6 +10,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OfferController;
+use App\Http\Controllers\UserNtificationController;
+use App\Http\Controllers\VerifyEmailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,7 +24,13 @@ use App\Http\Controllers\OfferController;
 |
 */
 
+Route::get('/', function () {
+    return response()->json(['message' => 'Welcome to MAGENTA Store']);
+});
+
 Route::post('/register', [UserController::class, 'register']);
+
+Route::post('/verification', [VerifyEmailController::class, 'verifyEmail']);
 
 Route::post('/login', [UserController::class, 'login'])->name('login');
 
@@ -34,7 +42,8 @@ Route::middleware('auth:api')->group(function () {
         'favorites' => FavoriteController::class,
         'orders' => OrderController::class,
         'cart' => CartController::class,
-        'offer' => OfferController::class,
+        'offers' => OfferController::class,
+        'notifications'=>UserNtificationController::class,
     ]);
 
     Route::post('/logout', [UserController::class, 'logout']);

@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\VerifyEmail;
 
 class User extends Authenticatable
 {
@@ -23,6 +24,8 @@ class User extends Authenticatable
         'password',
         'phone',
         'type',
+        'verification_code',
+        'verified_at',
     ];
 
     /**
@@ -34,6 +37,24 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+    
+    public function generateVerificationCode()
+    {
+      $characters = '0123456789';
+      $code = '';
+      for ($i = 0; $i < 6; $i++) {
+        $code .= $characters[rand(0, strlen($characters) - 1)];
+      }
+      return $code;
+    }
+
+    public function sendVerificationEmail()
+    {
+        $verificationCode = $this->generateVerificationCode();
+        $this->verification_code = $verificationCode;
+        $this->save();
+        Mail::to($this->email)->send(new VerifyEmail($verificationCode));
+    }
 
     /**
      * The attributes that should be cast.

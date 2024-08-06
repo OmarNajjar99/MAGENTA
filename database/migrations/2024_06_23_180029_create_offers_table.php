@@ -17,6 +17,8 @@ return new class extends Migration
             $table->date('start_date');
             $table->date('end_date');
             $table->string('promo_code');
+            $table->enum('status', ['active', 'Inactive']);
+            $table->enum('type', ['general', 'specified']);
             $table->timestamps();
         });
     }

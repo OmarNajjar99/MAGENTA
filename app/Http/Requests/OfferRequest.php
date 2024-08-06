@@ -11,7 +11,7 @@ class OfferRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -25,7 +25,9 @@ class OfferRequest extends FormRequest
             'name' => 'required|unique:offers,name',
             'start_date' => 'required',
             'end_date' => 'required',
-            'promo_code' => 'required|unique:offers,promo_code',
+            'status' => 'required',
+            'type' => 'required',
+
         ];
     }
 }

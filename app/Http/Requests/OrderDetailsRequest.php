@@ -22,10 +22,7 @@ class OrderDetailsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => 'required',
-            'order_id' => 'required',
-            'product_id' => 'required',
-            'quantity' => 'required',
+            //
         ];
     }
 }

@@ -64,15 +64,14 @@ class UserController extends Controller
                 'password' => Hash::make($request->validated('password')),
                 'type' => 'customer',
             ]);
+            $user->sendVerificationEmail();
             return response()->json([
                 'status' => true,
-                'message' => 'User created successfully',
-                'token' => $user->createToken('auth_token')->plainTextToken,
-                'token_type' => 'Bearer',
+                'message' => 'Registration successful. Please check your email for verification code.',
             ], Response::HTTP_CREATED);
         } catch (\Throwable $th) {
             Log::error("error in register:{$th->getMessage()}");
-            return $this->failedResponse();
+            return $this->failedResponse($th->getMessage());
         }
     }
 

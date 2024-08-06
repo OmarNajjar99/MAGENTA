@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreign('offer_id')->references('id')->on('offers')->onDelete('cascade');
             $table->unsignedBigInteger('product_id');
             $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
+            $table->integer('quantity')->default(1);
             $table->decimal('discount_percent', total: 8, places: 2);
             $table->timestamps();
         });

@@ -20,6 +20,8 @@ class OfferResource extends JsonResource
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'promo_code' => $this->promo_code,
+            'status' => $this->status,
+            'type' => $this->type,
         ];
     }
 }

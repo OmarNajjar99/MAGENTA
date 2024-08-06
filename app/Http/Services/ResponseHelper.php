@@ -17,7 +17,10 @@ trait ResponseHelper
 
         return $this->jsonResponse(
             [
-                'message' => $message ?? __('global.response_messages.success'),
+                'success' => true,
+                'code' => Response::HTTP_OK,
+                'message' => 'OK',
+                'direct' => null,
                 'data' => $data,
             ],
             Response::HTTP_OK,
@@ -32,7 +35,10 @@ trait ResponseHelper
     ): JsonResponse {
         return $this->jsonResponse(
             [
+                'success' => true,
+                'code' => Response::HTTP_CREATED,
                 'message' => $message,
+                'direct' => null,
                 'data' => $data,
             ],
             Response::HTTP_CREATED,
@@ -59,7 +65,12 @@ trait ResponseHelper
         array $headers = []
     ): JsonResponse {
         return $this->jsonResponse(
-            ['message' => $message],
+            [
+                'success' => false,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => $message,
+                'direct' => null,
+            ],
             $statusCode,
             $headers
         );
