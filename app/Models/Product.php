@@ -33,9 +33,9 @@ class Product extends Model implements HasMedia
         return $this->hasMany(OrderDetails::class);
     }
 
-    public function offerProduct()
+    public function offer()
     {
-        return $this->hasMany(OfferProduct::class);
+        return $this->hasMany(Offer::class);
     }
 
     public function cart()

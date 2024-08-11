@@ -16,9 +16,7 @@ use App\Http\Requests\FavoriteRequest as RequestsFavoriteRequest;
 
 class FavoriteController extends Controller
 {
-    public function __construct(protected Favorite $favorite, protected Product $product)
-    {
-    }
+    public function __construct(protected Favorite $favorite, protected Product $product) {}
 
     /**
      * Display a listing of the resource.
@@ -39,16 +37,15 @@ class FavoriteController extends Controller
      */
     public function store(FavoriteRequest $request)
     {
-            if ($this->favorite->checkFavorite($request->user()->id, $request->product_id)) {
-                return response()->json([
-                    'message' => 'Favorite already saved for this user'
-                ]);
-            }
-            try {
-                $favorite = $this->favorite->create([
-                    'user_id' => $request->user()->id,
-                    'product_id' => $request->validated('product_id'),
-                ]);
+        if ($this->favorite->checkFavorite($request->user()->id, $request->product_id)) {
+            
+            return $this->successResponse("Product allready existed in favorites");
+        }
+        try {
+            $favorite = $this->favorite->create([
+                'user_id' => $request->user()->id,
+                'product_id' => $request->validated('product_id'),
+            ]);
             return $this->createdResponse(['favorite' => $favorite], "Product added to favorite successfully");
         } catch (\Throwable $th) {
             Log::error("error in store favorite:{$th->getMessage()}");
@@ -59,9 +56,10 @@ class FavoriteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Favorite $favorite)
+    public function delete(Request $request)
     {
-        $favorite->delete();
-        return $this->deletedResponse("Product removed from favorite successfully");
+        $this->favorite->where('product_id', $request->product_id)->where('user_id', $request->user()->id)->delete();
+
+        return $this->successResponse("Product removed from favorite successfully");
     }
 }

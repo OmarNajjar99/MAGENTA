@@ -74,6 +74,6 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $product->delete();
-        return $this->deletedResponse("Product deleted successfully");
+        return $this->successResponse("Product deleted successfully");
     }
 }

@@ -15,9 +15,7 @@ use App\Http\Requests\CartRequest as RequestsCartRequest;
 
 class CartController extends Controller
 {
-    public function __construct(protected Cart $cart, protected Product $product)
-    {
-    }
+    public function __construct(protected Cart $cart, protected Product $product) {}
 
     /**
      * Display a listing of the resource.
@@ -61,6 +59,6 @@ class CartController extends Controller
     public function destroy(Cart $cart)
     {
         $cart->delete();
-        return $this->deletedResponse("Product removed from cart successfully");
+        return $this->successResponse("Product removed from cart successfully");
     }
 }

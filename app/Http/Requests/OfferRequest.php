@@ -23,10 +23,10 @@ class OfferRequest extends FormRequest
     {
         return [
             'name' => 'required|unique:offers,name',
-            'start_date' => 'required',
-            'end_date' => 'required',
-            'status' => 'required',
-            'type' => 'required',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date',
+            'product_id' => 'required',
+            'new_price' => 'required'
 
         ];
     }

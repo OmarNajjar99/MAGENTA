@@ -10,8 +10,10 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OfferController;
-use App\Http\Controllers\UserNtificationController;
+use App\Http\Controllers\UserNotificationController;
 use App\Http\Controllers\VerifyEmailController;
+use App\Models\Favorite;
+use App\Models\Offer;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,8 +45,13 @@ Route::middleware('auth:api')->group(function () {
         'orders' => OrderController::class,
         'cart' => CartController::class,
         'offers' => OfferController::class,
-        'notifications'=>UserNtificationController::class,
+        'notifications' => UserNotificationController::class,
     ]);
+
+    Route::post('/favoritesDelete', [FavoriteController::class, 'delete']);
+    
+
+    Route::get('/notificationCount', [UserNotificationController::class, 'count']);
 
     Route::post('/logout', [UserController::class, 'logout']);
 });

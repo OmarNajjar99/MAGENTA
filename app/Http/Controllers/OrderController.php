@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use App\Http\Requests\OrderRequest as RequestsOrderRequest;
 use App\Models\OrderDetails;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -28,7 +29,7 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        $orders = $this->order->getAllOrders()->paginate($request->get('per_page', 10));
+        $orders = $this->order->getAllOrders();
         return $this->successResponse(['orders' => $orders], "success");
     }
 
@@ -40,6 +41,7 @@ class OrderController extends Controller
         $carts = $this->order->getCart($request->user()->id);
         throw_if($carts->count() < 1, new AuthorizationException('You do not have any products in your cart.'));
         try {
+            DB::beginTransaction();
             $order = $this->order->create([
                 'user_id' => $request->user()->id,
             ]);
@@ -53,8 +55,10 @@ class OrderController extends Controller
                 $cart->delete();
             }
             OrderDetails::insert($orderDetails);
+            DB::commit();
             return $this->createdResponse(['order' => OrderResource::make($order)], "Order added successfully");
         } catch (\Throwable $th) {
+            DB::rollBack();
             Log::error("error in store Order:{$th->getMessage()}");
             return $this->failedResponse();
         }

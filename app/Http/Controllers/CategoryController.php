@@ -66,6 +66,6 @@ class CategoryController extends Controller
     public function destroy(Category $category)
     {
         $category->delete();
-        return $this->deletedResponse("Category deleted successfully");
+        return $this->successResponse("Category deleted successfully");
     }
 }

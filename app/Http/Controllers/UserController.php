@@ -65,10 +65,8 @@ class UserController extends Controller
                 'type' => 'customer',
             ]);
             $user->sendVerificationEmail();
-            return response()->json([
-                'status' => true,
-                'message' => 'Registration successful. Please check your email for verification code.',
-            ], Response::HTTP_CREATED);
+
+            return $this->createdResponse(['user' => $user], 'Registration successful. Please check your email for verification code.');
         } catch (\Throwable $th) {
             Log::error("error in register:{$th->getMessage()}");
             return $this->failedResponse($th->getMessage());
@@ -83,38 +81,23 @@ class UserController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Validation error',
-                'errors' => $validator->errors()
-            ], Response::HTTP_BAD_REQUEST);
+            return $this->failedResponse('Validation error' . $validator->errors());
         }
 
         if (!Auth::attempt($request->only('email', 'password'))) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Invalid credentials'
-            ], Response::HTTP_UNAUTHORIZED);
+            return $this->unauthorizedResponse('Invalid credentials');
         }
+
         $user = User::where('email', $request->email)->firstOrFail();
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'status' => true,
-            'message' => 'User logged in successfully',
-            'token' => $token,
-            'token_type' => 'Bearer',
-        ], Response::HTTP_OK);
+        return $this->successResponse(['token' => $token, 'token_type' => 'Bearer'], 'User logged in successfully');
     }
 
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Logged out successfully'
-        ]);
+        return $this->successResponse('Logged out successfully');
     }
 }

@@ -16,8 +16,11 @@ return new class extends Migration
             $table->string('name');
             $table->date('start_date');
             $table->date('end_date');
+            $table->unsignedBigInteger('product_id');
+            $table->foreign('product_id')->references('id')->on('products')->onDelete('cascade');
+            $table->decimal('old_price', total: 8, places: 2);
+            $table->decimal('new_price', total: 8, places: 2);
             $table->string('promo_code');
-            $table->enum('status', ['active', 'Inactive']);
             $table->enum('type', ['general', 'specified']);
             $table->timestamps();
         });

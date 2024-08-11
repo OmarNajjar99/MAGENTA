@@ -108,7 +108,12 @@ trait ResponseHelper
         array $headers = []
     ): JsonResponse {
         return $this->jsonResponse(
-            ['message' => $message],
+            [
+                'success' => false,
+                'code' => Response::HTTP_UNAUTHORIZED,
+                'message' => $message,
+                'direct' => null,
+            ],
             Response::HTTP_UNAUTHORIZED,
             $headers
         );

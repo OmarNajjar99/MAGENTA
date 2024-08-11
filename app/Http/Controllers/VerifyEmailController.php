@@ -22,16 +22,10 @@ class VerifyEmailController extends Controller
             $user->save();
 
             // Generate and return a Sanctum token for the verified user
-
-            return response()->json([
-                'message' => 'Email verified successfully.',
+            return $this->successResponse([
                 'token' => $user->createToken('auth_token')->plainTextToken,
-                'token_type' => 'Bearer',
-            ], Response::HTTP_OK);
+                'token_type' => 'Bearer'],'Email verified successfully.');
         }
-
-        return response()->json([
-            'error' => 'Invalid verification code.',
-        ], Response::HTTP_BAD_REQUEST);
+        return $this->failedResponse('Invalid verification code.');
     }
 }
