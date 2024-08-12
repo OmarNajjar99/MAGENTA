@@ -25,7 +25,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $products = $this->product::with(['media'])->paginate($request->get('per_page', 10));
+        $products = $this->product->getForGrid();
         return $this->successResponse(['products' => $products], "success");
     }
 

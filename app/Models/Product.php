@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\QueryBuilder\QueryBuilder;
+use Spatie\QueryBuilder\AllowedFilter;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Product extends Model implements HasMedia
 {
@@ -41,5 +43,15 @@ class Product extends Model implements HasMedia
     public function cart()
     {
         return $this->hasMany(Cart::class);
+    }
+    public function getForGrid()
+    {
+        return QueryBuilder::for(Product::class)
+            ->allowedFilters([
+                'categories.id',
+            ])
+            ->join('categories', 'categories.id', '=', 'products.category_id')
+            ->with(['media'])
+            ->paginate(request()->get('per_page', 10));
     }
 }

@@ -43,6 +43,7 @@ class HandleCors
      * @param  \Closure  $next
      * @return \Illuminate\Http\Response
      */
+    
     public function handle($request, Closure $next)
     {
         if (! $this->hasMatchingPath($request)) {

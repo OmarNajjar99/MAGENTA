@@ -58,4 +58,9 @@ class Offer extends Model
     {
         return Product::select('price')->where('id', $product_id)->first();
     }
+    public function buy(string $promoCode)
+    {
+        $offer = Offer::where('promo_code', $promoCode)->find();
+        
+    }
 }

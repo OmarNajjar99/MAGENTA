@@ -19,7 +19,6 @@ use App\Http\Requests\OfferRequest as RequestsOfferRequest;
 
 class OfferController extends Controller
 {
-    const DATE_FORMAT = 'd/m/Y';
     public function __construct(protected Offer $offer, protected Product $product, protected User $user)
     {
         $this->middleware('is_admin')->except(['index', 'show']);
@@ -92,5 +91,9 @@ class OfferController extends Controller
     {
         $offer->delete();
         return $this->successResponse('Offer deleted successfully');
+    }
+    public function buyOffer(Request $request) 
+    {
+        
     }
 }
