@@ -17,7 +17,7 @@ class ProductController extends Controller
 
     public function __construct(protected Product $product)
     {
-        $this->middleware('is_admin')->except(['index']);
+        $this->middleware('is_admin')->except(['index', 'show']);
     }
 
     /**

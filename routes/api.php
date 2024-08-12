@@ -46,12 +46,14 @@ Route::middleware('auth:api')->group(function () {
         'cart' => CartController::class,
         'offers' => OfferController::class,
         'notifications' => UserNotificationController::class,
+        'users' => UserController::class,
     ]);
 
     Route::post('/favoritesDelete', [FavoriteController::class, 'delete']);
-    
 
     Route::get('/notificationCount', [UserNotificationController::class, 'count']);
+    
+    Route::post('/notificationDelete', [UserNotificationController::class, 'delete']);
 
     Route::post('/logout', [UserController::class, 'logout']);
 });

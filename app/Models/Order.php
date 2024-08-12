@@ -5,10 +5,12 @@ namespace App\Models;
 use GuzzleHttp\Psr7\Request;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Notifications\Notifiable;
 
 class Order extends Model
 {
     use HasFactory;
+    use Notifiable;
 
     protected $fillable = [
         'user_id',
@@ -52,5 +54,26 @@ class Order extends Model
             ->select('users.email', 'users.phone', 'orders.id', 'orders.created_at as order_date', 'users.name', 'products.name', 'products.price', Product::raw('SUM(products.price) as total_sales'))
             ->groupBy('orders.id','orders.id', 'orders.created_at', 'users.name', 'users.email', 'users.phone', 'products.name', 'products.price') 
             ->where('orders.id', $orderID)->with(['media'])->get();
+    }
+    
+    public function getProduct($cart)
+    {
+        
+        $productId=[];
+        $i=0;
+        foreach ($cart as $c) {
+            $productId[$i] = $c['product'];
+            $orderdetails[$i]['quantity']=$c['quantity'];
+            $i++;
+        }
+        $products = Product::whereIn('id',$productId)->get();
+        $i=0;
+        foreach ($products as $product) {
+            $orderDetails[$i]['id'] = $product['id'];
+            $orderDetails[$i]['name'] = $product['name'];
+            $orderDetails[$i]['price']= $product['price'];
+            $i++;
+        }
+        return $orderDetails;
     }
 }

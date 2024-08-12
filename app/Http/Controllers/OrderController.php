@@ -14,12 +14,14 @@ use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 use App\Http\Requests\OrderRequest as RequestsOrderRequest;
 use App\Models\OrderDetails;
+use App\Notifications\OrderNotification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 class OrderController extends Controller
 {
-    public function __construct(protected Order $order, protected Cart $cart, protected Product $product)
+    public function __construct(protected Order $order, protected Cart $cart, protected Product $product, protected User $user)
     {
         $this->middleware('is_admin')->except(['store', 'show']);
     }
@@ -38,25 +40,23 @@ class OrderController extends Controller
      */
     public function store(Request $request)
     {
-        $carts = $this->order->getCart($request->user()->id);
-        throw_if($carts->count() < 1, new AuthorizationException('You do not have any products in your cart.'));
         try {
             DB::beginTransaction();
             $order = $this->order->create([
                 'user_id' => $request->user()->id,
             ]);
             $orderDetails = [];
-            foreach ($carts as $cart) {
+            foreach ($request->cart as $c) {
                 $orderDetails[] = [
                     'order_id' => $order->id,
-                    'product_id' => $cart->product_id,
-                    'quantity' => $cart->quantity
+                    'product_id' => $c['product'],
+                    'price' => $c['price'],
+                    'quantity' => $c['quantity']
                 ];
-                $cart->delete();
             }
             OrderDetails::insert($orderDetails);
             DB::commit();
-            return $this->createdResponse(['order' => OrderResource::make($order)], "Order added successfully");
+            return $this->createdResponse(['order' => OrderResource::make($order), $orderDetails], "Order added successfully");
         } catch (\Throwable $th) {
             DB::rollBack();
             Log::error("error in store Order:{$th->getMessage()}");

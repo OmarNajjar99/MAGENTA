@@ -92,8 +92,8 @@ class OfferController extends Controller
         $offer->delete();
         return $this->successResponse('Offer deleted successfully');
     }
-    public function buyOffer(Request $request) 
-    {
+    // public function buyOffer(Request $request) 
+    // {
         
-    }
+    // }
 }

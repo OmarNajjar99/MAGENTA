@@ -30,7 +30,7 @@ class UserNotificationController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request)
+    public function delete(Request $request)
     {
         $user = User::find($request->user()->id);
         $user->notifications()->delete();

@@ -46,7 +46,7 @@ class Product extends Model implements HasMedia
     }
     public function getForGrid()
     {
-        return QueryBuilder::for(Product::class)
+        return QueryBuilder::for(Product::class)->select('products.id','products.name as product_name','products.price','category_id')
             ->allowedFilters([
                 'categories.id',
             ])
