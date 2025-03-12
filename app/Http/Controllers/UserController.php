@@ -27,7 +27,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        return $this->user::select('id','email','name')->get();
+        return $this->user::select('id', 'email', 'name')->get();
     }
 
     public function register(UserRequest $request)

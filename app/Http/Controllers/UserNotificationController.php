@@ -7,9 +7,7 @@ use App\Models\User;
 
 class UserNotificationController extends Controller
 {
-    public function __construct(protected User $user)
-    {
-    }
+    public function __construct(protected User $user) {}
     /**
      * Display a listing of the resource.
      */
